@@ -1,3 +1,5 @@
+
+```yaml
 version: 0.2
 
 phases:
@@ -24,13 +26,13 @@ phases:
     commands:
       - echo "Preparing web task definition..."
       - aws ecs describe-task-definition --task-definition capstone6-web --query taskDefinition > /tmp/web-task.json
-      - jq --arg image "$WEB_REPO:$IMAGE_TAG" '.containerDefinitions |= map(if .name == "web" then .image = $image else . end) | del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' /tmp/web-task.json > /tmp/web-task-updated.json
+      - jq --arg image "$WEB_REPO:$IMAGE_TAG" '.containerDefinitions |= map(if .name == "web" then .image = $image else . end) | del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy,.deregisteredAt,.deregisteredBy)' /tmp/web-task.json > /tmp/web-task-updated.json
       - WEB_TASK_ARN=$(aws ecs register-task-definition --cli-input-json file:///tmp/web-task-updated.json --query taskDefinition.taskDefinitionArn --output text)
       - aws ecs update-service --cluster capstone6-resilient-cluster --service capstone6-web-service --task-definition $WEB_TASK_ARN
       - echo "Preparing worker task definition..."
       - aws ecs describe-task-definition --task-definition capstone6-worker --query taskDefinition > /tmp/worker-task.json
-      - jq --arg image "$WORKER_REPO:$IMAGE_TAG" '.containerDefinitions |= map(if .name == "worker" then .image = $image else . end) | del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' /tmp/worker-task.json > /tmp/worker-task-updated.json
+      - jq --arg image "$WORKER_REPO:$IMAGE_TAG" '.containerDefinitions |= map(if .name == "worker" then .image = $image else . end) | del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy,.deregisteredAt,.deregisteredBy)' /tmp/worker-task.json > /tmp/worker-task-updated.json
       - WORKER_TASK_ARN=$(aws ecs register-task-definition --cli-input-json file:///tmp/worker-task-updated.json --query taskDefinition.taskDefinitionArn --output text)
       - aws ecs update-service --cluster capstone6-resilient-cluster --service capstone6-worker-service --task-definition $WORKER_TASK_ARN
       - echo "Both ECS services updated."
-
+```
