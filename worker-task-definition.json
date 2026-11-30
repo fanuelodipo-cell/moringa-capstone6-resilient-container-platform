@@ -1,0 +1,60 @@
+{
+  "family": "capstone6-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::325657596892:role/capstone6-ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::325657596892:role/capstone6-ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "worker",
+      "image": "325657596892.dkr.ecr.eu-west-2.amazonaws.com/capstone6-worker:latest",
+      "essential": true,
+      "environment": [
+        {
+          "name": "AWS_REGION",
+          "value": "eu-west-2"
+        },
+        {
+          "name": "SQS_QUEUE_URL",
+          "value": "https://sqs.eu-west-2.amazonaws.com/325657596892/capstone6-worker-queue"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "capstone6-resilient-db.ctyw446yk1od.eu-west-2.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "capstone6"
+        },
+        {
+          "name": "REDIS_HOST",
+          "value": "capstone6-resilient-cache.klabnj.ng.0001.euw2.cache.amazonaws.com"
+        },
+        {
+          "name": "REDIS_PORT",
+          "value": "6379"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_USER",
+          "valueFrom": "arn:aws:secretsmanager:eu-west-2:325657596892:secret:rds!db-b4cdf586-bbda-4ca4-b7ef-1686c61ec9ee-addavb:username::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:eu-west-2:325657596892:secret:rds!db-b4cdf586-bbda-4ca4-b7ef-1686c61ec9ee-addavb:password::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/capstone6/ecs/worker",
+          "awslogs-region": "eu-west-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
